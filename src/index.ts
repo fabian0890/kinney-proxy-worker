@@ -6,6 +6,7 @@ export interface Env {
 	SFMC_BEARER: string;
 	SF_CLIENT_ID: string;
   	SF_CLIENT_SECRET: string;
+	MULESOFT_KEY?: string;
   
 	KPH_BASE_URL: string;
 	SYNERIO_BASE_URL: string;
@@ -13,7 +14,8 @@ export interface Env {
 	HEROKU_BASE_URL: string;
 	SALESFORCE_BASE_URL: string;
 	KPH_PROXY_KEY: string;
-  
+	MULESOFT_BASE_URL?: string;
+
 	// Vars
 	ALLOWED_ORIGINS?: string; // "http://localhost:8100,https://client.hivegroup.nyc"
   }
@@ -216,9 +218,10 @@ export interface Env {
 	  // /proxy/kph/<path...>
 	  // /proxy/synerio/<path...>
 	  // /proxy/sfmc/<path...>
-	  // /proxy/heroku/<path...>
+	  // /proxy/mulesoft/<path...>
+	  // /proxy/heroku/<path...> (legacy app versions)
   
-	  const m = pathname.match(/^\/proxy\/(kph|synerio|heroku|sfmc)(\/.*)?$/);
+	  const m = pathname.match(/^\/proxy\/(kph|synerio|mulesoft|heroku|sfmc)(\/.*)?$/);
 	  if (!m) {
 		return json(404, { error: "Not found" }, cors);
 	  }
@@ -249,13 +252,19 @@ export interface Env {
 			  Authorization: `Bearer ${env.SFMC_BEARER}`,
 			  "Content-Type": "application/json",
 			};
-		} else if (service === "heroku") {
-		  targetUrl = safeJoinUrl(env.HEROKU_BASE_URL, pathAndQuery);
-		  extraHeaders = {
-			"x-api-key": env.HEROKU_API_KEY,
-		  };
-		}
+		} else if (service === "mulesoft" || service === "heroku") {
+          // Staging uses MuleSoft; environments not yet migrated retain Heroku.
+          const usesMulesoft = !!env.MULESOFT_BASE_URL;
+          const baseUrl = usesMulesoft ? env.MULESOFT_BASE_URL : env.HEROKU_BASE_URL;
+          const apiKey = usesMulesoft ? env.MULESOFT_KEY : env.HEROKU_API_KEY;
+          if (!baseUrl || !apiKey) {
+            return json(500, { error: "Integration upstream is not configured" }, cors);
+          }
+          targetUrl = safeJoinUrl(baseUrl, pathAndQuery);
+          extraHeaders = { "x-api-key": apiKey };
+        }
   
+
 		const upstream = await forward(req, targetUrl, extraHeaders);
   
 		const finalHeaders = new Headers(upstream.headers);
