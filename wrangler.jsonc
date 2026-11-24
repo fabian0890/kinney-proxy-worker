@@ -31,6 +31,7 @@
 	  "beta": {
 		"vars": {
 			"KPH_BASE_URL": "https://pilot.kinneydrugs.com",
+			"MULESOFT_BASE_URL": "https://api.kphhealthcareservices.com/kd-appweb-api",
 			"SYNERIO_BASE_URL": "https://engage-api-ctest.synerio.com",
 			"HEROKU_BASE_URL": "https://kinney-drugs-mobile-app-e34533420f49.herokuapp.com",
 			"SFMC_BASE_URL": "https://cloud.communications.kinneydrugs.com",
@@ -42,6 +43,7 @@
 	  "production": {
 		"vars": {
 			"KPH_BASE_URL": "https://kinneydrugs.com",
+			"MULESOFT_BASE_URL": "https://api.kphhealthcareservices.com/kd-appweb-api",
 			"SYNERIO_BASE_URL": "https://engage-api.synerio.com",
 			"HEROKU_BASE_URL": "https://kinney-drugs-mobile-app-e34533420f49.herokuapp.com",
 			"SFMC_BASE_URL": "https://cloud.communications.kinneydrugs.com",
