@@ -260,7 +260,11 @@ export interface Env {
           if (!baseUrl || !apiKey) {
             return json(500, { error: "Integration upstream is not configured" }, cors);
           }
-          targetUrl = safeJoinUrl(baseUrl, pathAndQuery);
+          // MuleSoft production includes an API prefix in its base URL.
+          // Resolve a relative path so that prefix is not discarded.
+          targetUrl = usesMulesoft
+            ? safeJoinUrl(`${baseUrl.replace(/\/+$/, '')}/`, `./${pathAndQuery.replace(/^\/+/, '')}`)
+            : safeJoinUrl(baseUrl, pathAndQuery);
           extraHeaders = { "x-api-key": apiKey };
         }
   
