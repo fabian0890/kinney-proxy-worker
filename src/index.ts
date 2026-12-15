@@ -9,6 +9,7 @@ export interface Env {
 	MULESOFT_KEY?: string;
   
 	KPH_BASE_URL: string;
+	KPH_AZURE_BASE_URL?: string;
 	SYNERIO_BASE_URL: string;
 	SFMC_BASE_URL: string;
 	HEROKU_BASE_URL: string;
@@ -181,7 +182,10 @@ export interface Env {
 	  }
   
 	  const url = new URL(req.url);
-	  const pathname = url.pathname;
+	  // The sharing prefix selects Azure for KPH only; all other integrations
+	  // keep their existing destinations and routes.
+	  const isSharing = url.pathname.startsWith("/sharing/");
+	  const pathname = isSharing ? url.pathname.slice("/sharing".length) : url.pathname;
   
 	  try {
 		// =========================================================
@@ -235,7 +239,11 @@ export interface Env {
 		let extraHeaders: Record<string, string> = {};
   
 		if (service === "kph") {
-			targetUrl = safeJoinUrl(env.KPH_BASE_URL, pathAndQuery);
+			const baseUrl = isSharing ? env.KPH_AZURE_BASE_URL : env.KPH_BASE_URL;
+			if (!baseUrl) {
+			  return json(503, { error: "KPH sharing upstream is not configured" }, cors);
+			}
+			targetUrl = safeJoinUrl(baseUrl, pathAndQuery);
 			extraHeaders = {
 				"KPH-Agent": env.KPH_AGENT,
 				"X-Kinney-Proxy-Signature": env.KPH_PROXY_KEY,
